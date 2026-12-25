@@ -1,0 +1,23 @@
+# Large data / logs / weights
+imu_data.csv
+*.tlog
+*.tlog.raw
+*.pt
+*.parm
+frame*.jpg
+frames_*.gv
+frames_*.pdf
+
+# Backups & build artifacts
+*.backup*
+*.bak*
+build/
+__pycache__/
+*.pyc
+
+# Upstream cloned repos (tracked via patches & custom worlds instead)
+ardupilot/
+simulation/ardupilot_gazebo/
+
+# Gazebo debug logs
+gazebo_debug_log*/

@@ -1,0 +1,315 @@
+diff --git a/models/gimbal_small_3d/model.sdf b/models/gimbal_small_3d/model.sdf
+index 3c225e1..faeee43 100644
+--- a/models/gimbal_small_3d/model.sdf
++++ b/models/gimbal_small_3d/model.sdf
+@@ -77,8 +77,8 @@
+           <damping>0.01</damping>
+         </dynamics>
+         <limit>
+-          <lower>-3.1415926</lower>
+-          <upper>3.1415926</upper>
++          <lower>0</lower>
++          <upper>0</upper>
+         </limit>
+       </axis>
+       <pose>0.0105 0.065 -0.002 0 0 0</pose>
+@@ -125,8 +125,8 @@
+           <damping>0.01</damping>
+         </dynamics>
+         <limit>
+-          <lower>-3.1415926</lower>
+-          <upper>3.1415926</upper>
++          <lower>0</lower>
++          <upper>0</upper>
+         </limit>
+       </axis>
+       <pose>0.0099 0.002 -0.05 0 0 0</pose>
+@@ -204,7 +204,7 @@
+         </camera>
+         <always_on>1</always_on>
+         <update_rate>10</update_rate>
+-        <visualize>1</visualize>
++        <visualize>0</visualize>
+ 
+         <plugin filename="CameraZoomPlugin"
+             name="CameraZoomPlugin">
+@@ -221,6 +221,24 @@
+         </plugin>
+ 
+       </sensor>
++      <sensor name="right_camera" type="camera">
++        <gz_frame_id>pitch_link</gz_frame_id>
++        <pose>-0.06 0 0 -1.57 -1.57 0</pose>
++        <camera>
++          <horizontal_fov>2.0</horizontal_fov>
++          <image>
++            <width>640</width>
++            <height>480</height>
++          </image>
++          <clip>
++            <near>0.05</near>
++            <far>15000</far>
++          </clip>
++        </camera>
++        <always_on>1</always_on>
++        <update_rate>10</update_rate>
++        <visualize>0</visualize>
++      </sensor>
+     </link>
+     <joint name="pitch_joint" type="revolute">
+       <parent>roll_link</parent>
+@@ -231,8 +249,8 @@
+           <damping>0.01</damping>
+         </dynamics>
+         <limit>
+-          <lower>-3.1415926</lower>
+-          <upper>3.1415926</upper>
++          <lower>0</lower>
++          <upper>0</upper>
+         </limit>
+       </axis>
+       <pose>0.045 0.0021 0.0199 0 0 0</pose>
+diff --git a/models/iris_with_gimbal/model.sdf b/models/iris_with_gimbal/model.sdf
+index bb5ab67..5518292 100755
+--- a/models/iris_with_gimbal/model.sdf
++++ b/models/iris_with_gimbal/model.sdf
+@@ -202,6 +202,13 @@
+       <!-- Sensors -->
+       <imuName>iris_with_standoffs::imu_link::imu_sensor</imuName>
+ 
++      <!-- Downward rangefinder -->
++      <sensor>
++        <type>RANGEFINDER</type>
++        <index>1</index>
++        <topic>/downward/range</topic>
++      </sensor>
++
+       <!--
+           incoming control command [0, 1]
+           so offset it by 0 to get [0, 1]
+@@ -224,7 +231,7 @@
+         <i_min>0</i_min>
+         <cmd_max>2.5</cmd_max>
+         <cmd_min>-2.5</cmd_min>
+-        <controlVelocitySlowdownSim>1</controlVelocitySlowdownSim>
++        <controlVelocitySlowdownSim>10</controlVelocitySlowdownSim>
+       </control>
+ 
+       <control channel="1">
+@@ -242,7 +249,7 @@
+         <i_min>0</i_min>
+         <cmd_max>2.5</cmd_max>
+         <cmd_min>-2.5</cmd_min>
+-        <controlVelocitySlowdownSim>1</controlVelocitySlowdownSim>
++        <controlVelocitySlowdownSim>10</controlVelocitySlowdownSim>
+       </control>
+ 
+       <control channel="2">
+@@ -260,7 +267,7 @@
+         <i_min>0</i_min>
+         <cmd_max>2.5</cmd_max>
+         <cmd_min>-2.5</cmd_min>
+-        <controlVelocitySlowdownSim>1</controlVelocitySlowdownSim>
++        <controlVelocitySlowdownSim>10</controlVelocitySlowdownSim>
+       </control>
+ 
+       <control channel="3">
+@@ -278,7 +285,7 @@
+         <i_min>0</i_min>
+         <cmd_max>2.5</cmd_max>
+         <cmd_min>-2.5</cmd_min>
+-        <controlVelocitySlowdownSim>1</controlVelocitySlowdownSim>
++        <controlVelocitySlowdownSim>10</controlVelocitySlowdownSim>
+       </control>
+ 
+       <!-- roll range is -30 to +30 deg -->
+@@ -341,5 +348,28 @@
+       <p_gain>2</p_gain>
+     </plugin>
+ 
+-  </model>
++  
++  <!-- Publish drone and nested model poses -->
++<plugin filename="gz-sim-pose-publisher-system"
++        name="gz::sim::systems::PosePublisher">
++    <publish_link_pose>true</publish_link_pose>
++    <publish_model_pose>true</publish_model_pose>
++    <publish_nested_model_pose>true</publish_nested_model_pose>
++    <publish_collision_pose>false</publish_collision_pose>
++    <publish_visual_pose>false</publish_visual_pose>
++    <update_frequency>30</update_frequency>
++</plugin>
++
++  <!-- Ground-truth 3D odometry -->
++  <plugin filename="gz-sim-odometry-publisher-system"
++          name="gz::sim::systems::OdometryPublisher">
++    <odom_frame>odom</odom_frame>
++    <robot_base_frame>base_link</robot_base_frame>
++    <odom_topic>/model/iris_with_gimbal/odometry</odom_topic>
++    <tf_topic>/model/iris_with_gimbal/tf</tf_topic>
++    <odom_publish_frequency>30</odom_publish_frequency>
++    <dimensions>3</dimensions>
++  </plugin>
++
++</model>
+ </sdf>
+diff --git a/models/iris_with_standoffs/model.sdf b/models/iris_with_standoffs/model.sdf
+index ce0cc3a..5b386aa 100755
+--- a/models/iris_with_standoffs/model.sdf
++++ b/models/iris_with_standoffs/model.sdf
+@@ -232,8 +232,67 @@
+           </pbr>
+         </material>
+       </visual>
++      <sensor name="lidar_sensor" type="gpu_lidar">
++        <pose>0 0 0.08 0 0 0</pose>
++        <topic>/lidar/scan</topic>
++        <update_rate>10</update_rate>
++        <lidar>
++          <scan>
++            <horizontal>
++              <samples>720</samples>
++              <resolution>1</resolution>
++              <min_angle>-3.14159</min_angle>
++              <max_angle>3.14159</max_angle>
++            </horizontal>
++            <vertical>
++              <samples>1</samples>
++              <resolution>1</resolution>
++              <min_angle>0</min_angle>
++              <max_angle>0</max_angle>
++            </vertical>
++          </scan>
++          <range>
++            <min>0.12</min>
++            <max>12.0</max>
++            <resolution>0.01</resolution>
++          </range>
++        </lidar>
++        <always_on>1</always_on>
++        <visualize>true</visualize>
++      </sensor>
++
++      <!-- Downward-facing 1D rangefinder -->
++      <sensor name="downward_range_sensor" type="gpu_lidar">
++        <pose>0 0 -0.12 0 1.5707963 0</pose>
++        <topic>/downward/range</topic>
++        <update_rate>20</update_rate>
++        <lidar>
++          <scan>
++            <horizontal>
++              <samples>1</samples>
++              <resolution>1</resolution>
++              <min_angle>0</min_angle>
++              <max_angle>0</max_angle>
++            </horizontal>
++            <vertical>
++              <samples>1</samples>
++              <resolution>1</resolution>
++              <min_angle>0</min_angle>
++              <max_angle>0</max_angle>
++            </vertical>
++          </scan>
++          <range>
++            <min>0.05</min>
++            <max>10.0</max>
++            <resolution>0.01</resolution>
++          </range>
++        </lidar>
++        <always_on>1</always_on>
++        <visualize>true</visualize>
++      </sensor>
++
+     </link>
+-    <link name='imu_link'>
++     <link name='imu_link'>
+       <inertial>
+         <pose>0 0 0 0 0 0</pose>
+         <mass>0.15</mass>
+@@ -248,27 +307,15 @@
+       </inertial>
+       <sensor name="imu_sensor" type="imu">
+         <gz_frame_id>imu_link</gz_frame_id>
+-        <pose degrees="true">0 0 0 180 0 0</pose>
++        <pose>0 0 0 0 0 0</pose>
+         <always_on>1</always_on>
+-        <update_rate>1000.0</update_rate>
++        <update_rate>400.0</update_rate>
+       </sensor>
+     </link>
+-    <joint name='imu_joint' type='revolute'>
+-      <child>imu_link</child>
+-      <parent>base_link</parent>
+-      <axis>
+-        <xyz>0 0 1</xyz>
+-        <limit>
+-          <lower>0</lower>
+-          <upper>0</upper>
+-          <effort>0</effort>
+-          <velocity>0</velocity>
+-        </limit>
+-        <dynamics>
+-          <damping>1.0</damping>
+-        </dynamics>
+-      </axis>
+-    </joint>
++    <joint name='imu_joint' type='fixed'>
++  <child>imu_link</child>
++  <parent>base_link</parent>
++</joint>
+     <link name='rotor_0'>
+       <pose>0.13 -0.22 0.023 0 0 0</pose>
+       <inertial>
+@@ -501,5 +548,8 @@
+         </dynamics>
+       </axis>
+     </joint>
++      <plugin filename="gz-sim-joint-state-publisher-system"
++      name="gz::sim::systems::JointStatePublisher">
++    </plugin>
+   </model>
+ </sdf>
+diff --git a/src/ArduPilotPlugin.cc b/src/ArduPilotPlugin.cc
+index 0246604..34008d1 100755
+--- a/src/ArduPilotPlugin.cc
++++ b/src/ArduPilotPlugin.cc
+@@ -63,7 +63,7 @@
+ #include "SocketUDP.hh"
+ #include "Util.hh"
+ 
+-#define DEBUG_JSON_IO 0
++#define DEBUG_JSON_IO 1
+ 
+ // MAX_MOTORS limits the maximum number of <control> elements that
+ // can be defined in the <plugin>.
+@@ -1367,6 +1367,14 @@ void gz::sim::systems::ArduPilotPlugin::ApplyMotorForces(
+             const double force = this->dataPtr->controls[i].pid.Update(
+                 error, std::chrono::duration<double>(_dt));
+             jfcComp->Data()[0] = force;
++            gzdbg << "MOTOR[" << i << "]"
++                  << " joint=" << this->dataPtr->controls[i].jointName
++                  << " cmd=" << this->dataPtr->controls[i].cmd
++                  << " target=" << velTarget
++                  << " velocity=" << vel
++                  << " error=" << error
++                  << " force=" << force
++                  << std::endl;
+         }
+       }
+       else if (this->dataPtr->controls[i].type == "POSITION")
+@@ -1577,6 +1585,15 @@ bool gz::sim::systems::ArduPilotPlugin::ReceiveServoPacket()
+     constexpr uint16_t magic_16 = 18458;
+     constexpr uint16_t magic_32 = 29569;
+     uint16_t magic = this->dataPtr->have32Channels ? magic_32 : magic_16;
++    gzerr << "SERVO PACKET DEBUG"
++      << " received_magic=" << pkt_magic
++      << " expected_magic=" << magic
++      << " frame_rate=" << pkt_frame_rate
++      << " frame_count=" << pkt_frame_count
++      << " received_size=" << recvSize
++      << " 32_channels=" << this->dataPtr->have32Channels
++      << std::endl;
++
+     if (magic != pkt_magic)
+     {
+         gzwarn << "Incorrect protocol magic "
